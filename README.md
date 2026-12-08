@@ -41,13 +41,17 @@ If guests see the full price early, skip the account wall and pay with the metho
 
 ## Key decisions and tradeoffs
 
-**1. I measure conversion per visit, not per checkout.** Showing fees on the menu may lose a few guests early. If I only counted from checkout onwards, Version B would look better than it really is. Counting per visit includes that early loss, so the result stays honest.
+**1. I measure conversion per visit, not per checkout.** Showing fees on the menu may lose a few guests early. If I only counted from checkout onwards, Version B would look better than it really is. Counting per visit includes that early loss, so the gain is about 3 points (20.2% to 23.3%), not the 14 points it looks like from checkout (64% to 78%).
 
-**2. AOV is a guardrail, not the goal.** Guest checkout means fewer saved favourites and fewer extras. A checkout that converts better but makes every order smaller could still lose money, so I check that AOV does not drop before shipping.
+**2. AOV is a guardrail, not the goal.** Guest checkout means fewer saved favourites and fewer extras. A checkout that converts better but makes every order smaller could still lose money, so I check that AOV does not drop before shipping. In the simulation fewer extras cost about €0.07 on a €24.70 order, while B brings about 15% more orders. AOV would have to fall below €21.40 before B makes less money per visit.
 
-**3. I test three changes at once.** This first test answers one question: is the new checkout better? It does not tell me which change did the work. That is fine for a first decision. If B wins, I split the changes in follow up tests, starting with showing fees early.
+**3. I test three changes at once.** This first test answers one question: is the new checkout better? It does not tell me which change did the work. That is fine for a first decision. One change alone might add only 1 point, and proving that needs about 25,600 visits per version, against 6,510 for the 2 point lift I plan for. At 10,000 visits a week, that is over 5 weeks per change instead of under 2 weeks for the bundle. If B wins, I split the changes in follow up tests, starting with showing fees early.
 
-**4. iDEAL comes first.** In the Netherlands most online payments go through iDEAL. Hiding it behind "Other methods" would hide the way most guests already pay.
+**4. iDEAL comes first.** In the Netherlands most online payments go through iDEAL. Hiding it behind "Other methods" would hide the way most guests already pay. The simulation assumes payment success rises from 90% to 95%, because approving in a bank app fails less often than typing a card number.
+
+**5. The size of the prize.** At 10,000 visits a week, +3 points is about 300 extra paid orders, roughly €7,500 a week at a €24.70 average order. That is the number I would put next to the build cost.
+
+All numbers in this section come from the simulation's assumed rates (top of `sim.js`), not from a real restaurant.
 
 ## Results in the simulation
 
