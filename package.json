@@ -1,0 +1,9 @@
+{
+  "name": "pizza-checkout-prototype",
+  "private": true,
+  "description": "Concept prototype: two pizza checkout versions and a simulated A/B test dashboard",
+  "author": "Pragya Panda",
+  "scripts": {
+    "test": "node --test test/stats.test.js"
+  }
+}

@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tondra Pizza: checkout A/B test</title>
+<meta name="description" content="Concept prototype: two pizza checkout versions and a dashboard with simulated A/B test results. All data is invented.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f3ef; --panel:#fff; --ink:#1c1917; --ink2:#57534e; --ink3:#a8a29e; --line:#e7e5e4;
+  --brand:#c2410c; --brandSoft:#fff1e6; --a:#64748b; --aSoft:#eef1f5; --b:#c2410c; --bSoft:#fff1e6;
+  --ok:#15803d; --okSoft:#e7f6ec; --warn:#a16207; --warnSoft:#fdf4dc; --bad:#b91c1c; --badSoft:#fdeaea;
+  --radius:14px; --shadow:0 1px 2px rgba(28,25,23,.06),0 8px 24px rgba(28,25,23,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select{font:inherit}
+.num{font-variant-numeric:tabular-nums}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700}
+.logo-mark{width:28px;height:28px;border-radius:50%;background:var(--brand);display:grid;place-items:center;color:#fff;font-size:15px}
+.logo small{display:block;font-weight:500;color:var(--ink3);font-size:11px}
+.tabs{display:flex;background:#f0eeeb;border-radius:10px;padding:3px;margin-left:auto}
+.tabs button{padding:7px 14px;border-radius:8px;font-weight:600;color:var(--ink2);font-size:13px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sim{font-size:11px;font-weight:600;color:var(--warn);background:var(--warnSoft);padding:4px 8px;border-radius:999px}
+.view{display:none}.view.on{display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 48px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+h2{font-size:22px;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--ink2);margin:0 0 18px;max-width:760px}
+
+/* order view */
+.order{display:grid;grid-template-columns:minmax(0,1fr) 380px minmax(0,1fr);gap:28px;align-items:start}
+.side .card{padding:16px 18px;margin-bottom:14px}
+.side h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--brand)}
+.side ul,.side ol{margin:0;padding-left:20px;color:var(--ink2)}.side li{margin-bottom:6px}
+.vpick{display:flex;gap:6px;margin-bottom:14px}
+.vpick button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600}
+.vpick button.on{border-color:var(--brand);background:var(--brandSoft);color:var(--brand)}
+.phone{width:380px;height:760px;border-radius:48px;background:#1c1917;padding:11px;box-shadow:0 30px 60px rgba(28,25,23,.25)}
+.screen{width:100%;height:100%;border-radius:38px;background:#faf9f7;overflow:hidden;display:flex;flex-direction:column}
+.status{height:44px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 6px;font-size:13px;font-weight:600}
+.apphead{flex:none;padding:6px 18px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.apphead b{font-size:16px}.apphead .back{font-size:20px;line-height:1;padding:2px 6px;color:var(--ink2)}
+.vtag{margin-left:auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.vtag.A{background:var(--aSoft);color:var(--a)}.vtag.B{background:var(--bSoft);color:var(--b)}
+.app{flex:1;overflow-y:auto;padding:14px 18px;scrollbar-width:none}.app::-webkit-scrollbar{display:none}
+.foot{flex:none;padding:12px 18px 22px;border-top:1px solid var(--line);background:#fff}
+.banner{background:var(--okSoft);color:var(--ok);font-size:12px;font-weight:600;padding:8px 10px;border-radius:10px;margin-bottom:12px}
+.item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .em{font-size:30px;width:44px;height:44px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:12px}
+.item .t{flex:1}.item .t b{display:block}.item .t span{color:var(--ink3);font-size:12px}
+.add{width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font-size:18px;font-weight:600}
+.qty{font-size:12px;font-weight:700;color:var(--brand);min-width:18px;text-align:center}
+.btn{width:100%;padding:13px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;font-size:15px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.dark{background:#000}.btn.ideal{background:#cc0066}.btn.light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn+.btn{margin-top:8px}
+.row{display:flex;justify-content:space-between;padding:5px 0;color:var(--ink2)}
+.row.total{color:var(--ink);font-weight:700;font-size:16px;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.muted{color:var(--ink3);font-size:12px}
+.field{display:block;margin-bottom:10px}
+.field span{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.field input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.sect{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin:16px 0 8px}
+.link{color:var(--brand);font-weight:600;font-size:13px;padding:6px 0}
+.surprise{background:var(--warnSoft);color:var(--warn);font-size:12px;padding:8px 10px;border-radius:10px;margin:8px 0}
+.done{text-align:center;padding-top:60px}.done .big{font-size:56px}
+.log{font-family:ui-monospace,Menlo,monospace;font-size:12px;max-height:260px;overflow:auto;color:var(--ink2)}
+.log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+
+/* results view */
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;margin-bottom:16px}
+.controls label{font-weight:600;color:var(--ink2);font-size:13px}
+.controls select{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.controls .btn{width:auto;padding:8px 14px;font-size:13px}
+.verdict{padding:18px 20px;margin-bottom:16px;border-left:5px solid var(--ink3)}
+.verdict.ship{border-left-color:var(--ok)}.verdict.wait{border-left-color:var(--warn)}.verdict.keep{border-left-color:var(--bad)}
+.verdict h3{margin:0 0 4px;font-size:18px}.verdict p{margin:0;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}
+.kpi .lbl{font-size:12px;font-weight:600;color:var(--ink2)}
+.kpi .vals{display:flex;gap:14px;margin:6px 0 4px;font-size:20px;font-weight:700}
+.kpi .vals small{display:block;font-size:11px;font-weight:600}
+.kpi .A small{color:var(--a)}.kpi .B small{color:var(--b)}
+.kpi .d{font-size:12px;color:var(--ink2)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;margin-top:6px}
+.pill.ok{background:var(--okSoft);color:var(--ok)}.pill.bad{background:var(--badSoft);color:var(--bad)}.pill.neutral{background:#f0eeeb;color:var(--ink2)}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+.panel{padding:16px 18px}
+.panel h3{margin:0 0 12px;font-size:15px}
+.fstep{margin-bottom:12px}
+.fstep .name{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px}
+.bar{height:16px;border-radius:5px;margin-bottom:3px;display:flex;align-items:center}
+.bar.A{background:var(--a)}.bar.B{background:var(--b)}
+.bar span{font-size:11px;color:#fff;font-weight:600;padding-left:6px;white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-bottom:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3)}
+.note{font-size:12px;color:var(--ink2);margin-top:10px}
+
+@media (max-width:1000px){
+  .order{grid-template-columns:1fr;justify-items:center}.side{width:100%;max-width:520px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}
+}
+@media (max-width:420px){.phone{width:100%;height:720px;border-radius:0;padding:0}.screen{border-radius:0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="logo"><div class="logo-mark">◐</div><div>Tondra Pizza<small>Checkout A/B test, concept prototype</small></div></div>
+  <span class="sim">Invented brand · simulated data</span>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-view="order">Try the checkout</button>
+    <button role="tab" aria-selected="false" data-view="results">Test results</button>
+  </nav>
+</div></header>
+
+<section id="order" class="view on"><div class="wrap">
+  <h2>Two checkouts, one question</h2>
+  <p class="lead">Does a checkout with wallets and iDEAL first, every fee shown from the menu, and no account wall turn more visits into paid orders, without lowering the average order? Order a pizza in both versions, then open <b>Test results</b>.</p>
+  <div class="order">
+    <div class="side">
+      <div class="vpick"><button data-v="A" class="on">Version A</button><button data-v="B">Version B</button></div>
+      <div class="card"><h3>Version A: today</h3><ul>
+        <li>Basket shows the subtotal only. Delivery and service fees appear at the last step.</li>
+        <li>You must create an account before paying.</li>
+        <li>Card form first. Apple Pay, Google Pay and iDEAL are behind "Other methods".</li>
+      </ul></div>
+      <div class="card"><h3>Version B: the change</h3><ul>
+        <li>Fees shown on the menu and in the basket, so the total never jumps.</li>
+        <li>Guest checkout by default. Email only for the receipt.</li>
+        <li>iDEAL, Apple Pay and Google Pay first. Card is one tap away.</li>
+      </ul></div>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="status"><span>19:42</span><span>●●● ▮</span></div>
+      <div class="apphead" id="apphead"></div>
+      <div class="app" id="app"></div>
+      <div class="foot" id="foot"></div>
+    </div></div>
+    <div class="side">
+      <div class="card"><h3>Events tracked</h3>
+        <p class="muted" style="margin:0 0 8px">What this session sends to analytics. The dashboard is built from these four steps.</p>
+        <div class="log" id="log"><div class="muted">Nothing yet. Add a pizza.</div></div>
+      </div>
+      <div class="card"><h3>Hypothesis</h3>
+        <p style="margin:0;color:var(--ink2)">If guests see the full price early, skip the account wall and pay with the method they already use, more visits end in a paid order. Primary metric: conversion from visit to paid order, at least +2 points. Guardrails: average order value and payment success must not drop.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="results" class="view"><div class="wrap">
+  <h2>Test results</h2>
+  <p class="lead">Simulated: each visit walks the funnel using assumed rates for A and B, so results vary from run to run like a real test would. Change the sample size to see when the difference becomes trustworthy.</p>
+  <div class="card controls">
+    <label for="n">Visits per version</label>
+    <select id="n"><option value="500">500</option><option value="2000">2,000</option><option value="7000" selected>7,000 (planned)</option><option value="20000">20,000</option></select>
+    <button class="btn" id="rerun">Run the test again</button>
+    <span class="muted" id="seedlbl"></span>
+  </div>
+  <div class="card verdict" id="verdict"></div>
+  <div class="grid" id="kpis"></div>
+  <div class="two">
+    <div class="card panel"><h3>Funnel</h3>
+      <div class="legend"><span><i style="background:var(--a)"></i>Version A</span><span><i style="background:var(--b)"></i>Version B</span></div>
+      <div id="funnel"></div>
+      <p class="note">B loses slightly more people at the menu, because they now see the fees up front. It wins them back, and more, at checkout and payment. Judging B on the first step alone would kill a winning change.</p>
+    </div>
+    <div class="card panel"><h3>How to read this</h3>
+      <table><thead><tr><th>Metric</th><th>Definition</th></tr></thead><tbody>
+        <tr><td>Conversion</td><td>Paid orders ÷ visits</td></tr>
+        <tr><td>Basket drop out</td><td>Baskets with no paid order ÷ baskets</td></tr>
+        <tr><td>AOV</td><td>Revenue ÷ paid orders, fees included</td></tr>
+        <tr><td>Payment success</td><td>Successful attempts ÷ attempts</td></tr>
+      </tbody></table>
+      <p class="note" id="power"></p>
+      <p class="note">Decision rule, written before the test: ship B if conversion is higher with p &lt; 0.05 and neither guardrail is significantly worse. Fix the sample size up front and don't stop early when it looks good.</p>
+    </div>
+  </div>
+</div></section>
+
+<script src="stats.js"></script>
+<script src="sim.js"></script>
+<script>
+// ---------- tabs ----------
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === b.dataset.view));
+  if (b.dataset.view === 'results') renderResults();
+});
+
+// ---------- order app ----------
+const MENU = [
+  { id: 'margherita', em: '🍕', name: 'Margherita', desc: 'Tomato, mozzarella, basil', price: 9.5 },
+  { id: 'funghi', em: '🍄', name: 'Funghi', desc: 'Mushrooms, thyme, garlic oil', price: 11.5 },
+  { id: 'diavola', em: '🌶️', name: 'Diavola', desc: 'Spicy salami, chilli honey', price: 13.5 },
+  { id: 'verde', em: '🥬', name: 'Verde', desc: 'Pesto, courgette, ricotta', price: 12.5 },
+  { id: 'garlic', em: '🥖', name: 'Garlic bread', desc: 'Side', price: 3.5 },
+  { id: 'tiramisu', em: '🍰', name: 'Tiramisu', desc: 'Dessert', price: 4.0 },
+];
+const DELIVERY = 2.99, SERVICE = 0.99;
+const eur = n => '€' + n.toFixed(2).replace('.', ',');
+const S0 = () => ({ v: S.v || 'A', step: 'menu', basket: {}, otherMethods: false, showCard: false, events: [], basketStarted: false, checkoutStarted: false });
+let S = {};
+S = S0();
+
+function track(name, props) {
+  S.events.push({ t: new Date().toLocaleTimeString('nl-NL'), name, props });
+  document.getElementById('log').innerHTML = S.events.map(e =>
+    `<div>${e.t} <b>${e.name}</b> ${e.props ? JSON.stringify(e.props) : ''}</div>`).join('');
+}
+const count = () => Object.values(S.basket).reduce((s, q) => s + q, 0);
+const subtotal = () => MENU.reduce((s, m) => s + (S.basket[m.id] || 0) * m.price, 0);
+const total = () => subtotal() + DELIVERY + SERVICE;
+const go = step => { S.step = step; render(); };
+
+function add(id) {
+  S.basket[id] = (S.basket[id] || 0) + 1;
+  if (!S.basketStarted) { S.basketStarted = true; track('basket_created', { variant: S.v }); }
+  render();
+}
+function startCheckout() {
+  if (!S.checkoutStarted) { S.checkoutStarted = true; track('checkout_started', { variant: S.v, subtotal: +subtotal().toFixed(2) }); }
+  go('checkout');
+}
+function pay(method) {
+  track('payment_attempted', { variant: S.v, method });
+  track('order_paid', { variant: S.v, method, value: +total().toFixed(2) });
+  go('done');
+}
+
+function render() {
+  const head = document.getElementById('apphead'), app = document.getElementById('app'), foot = document.getElementById('foot');
+  const back = S.step === 'menu' || S.step === 'done' ? '' : `<button class="back" onclick="go('${S.step === 'checkout' ? 'basket' : 'menu'}')">‹</button>`;
+  const title = { menu: 'Tondra Pizza', basket: 'Your basket', checkout: 'Checkout', done: 'Order placed' }[S.step];
+  head.innerHTML = `${back}<b>${title}</b><span class="vtag ${S.v}">Version ${S.v}</span>`;
+
+  if (S.step === 'menu') {
+    app.innerHTML = (S.v === 'B' ? `<div class="banner">Delivery ${eur(DELIVERY)} · Service ${eur(SERVICE)} · No account needed</div>` : '') +
+      `<div class="muted" style="margin-bottom:4px">Delivering to Prinsengracht, Amsterdam · 25 to 35 min</div>` +
+      MENU.map(m => `<div class="item"><div class="em">${m.em}</div><div class="t"><b>${m.name}</b><span>${m.desc} · ${eur(m.price)}</span></div>
+        ${S.basket[m.id] ? `<span class="qty">${S.basket[m.id]}×</span>` : ''}<button class="add" aria-label="Add ${m.name}" onclick="add('${m.id}')">+</button></div>`).join('');
+    const label = S.v === 'B' ? `View basket · ${eur(count() ? total() : 0)}` : `View basket · ${eur(subtotal())}`;
+    foot.innerHTML = `<button class="btn" ${count() ? '' : 'disabled'} onclick="go('basket')">${count() ? label : 'Add something to start'}</button>`;
+  }
+
+  if (S.step === 'basket') {
+    const lines = MENU.filter(m => S.basket[m.id]).map(m => `<div class="row"><span>${S.basket[m.id]}× ${m.name}</span><span class="num">${eur(m.price * S.basket[m.id])}</span></div>`).join('');
+    app.innerHTML = lines + (S.v === 'B'
+      ? `<div class="row"><span>Delivery</span><span class="num">${eur(DELIVERY)}</span></div><div class="row"><span>Service fee</span><span class="num">${eur(SERVICE)}</span></div><div class="row total"><span>Total</span><span class="num">${eur(total())}</span></div>`
+      : `<div class="row total"><span>Subtotal</span><span class="num">${eur(subtotal())}</span></div><p class="muted">Delivery and fees calculated at checkout.</p>`);
+    foot.innerHTML = `<button class="btn" onclick="startCheckout()">Go to checkout</button>`;
+  }
+
+  if (S.step === 'checkout' && S.v === 'A') {
+    app.innerHTML = `<div class="sect">1. Create an account</div>
+      <label class="field"><span>Email</span><input type="email" placeholder="you@example.nl"></label>
+      <label class="field"><span>Password</span><input type="password" placeholder="At least 8 characters"></label>
+      <div class="sect">2. Payment</div>
+      <label class="field"><span>Card number</span><input inputmode="numeric" placeholder="4242 4242 4242 4242"></label>
+      <div style="display:flex;gap:8px"><label class="field" style="flex:1"><span>Expiry</span><input placeholder="MM/YY"></label><label class="field" style="flex:1"><span>CVC</span><input placeholder="123"></label></div>
+      ${S.otherMethods ? `<button class="btn ideal" onclick="pay('ideal')">Pay with iDEAL</button><button class="btn dark" onclick="pay('apple_pay')"> Pay</button><button class="btn light" onclick="pay('google_pay')">G Pay</button>`
+        : `<button class="link" onclick="S.otherMethods=true;render()">Other methods ›</button>`}
+      <div class="sect">Summary</div>
+      <div class="row"><span>Subtotal</span><span class="num">${eur(subtotal())}</span></div>
+      <div class="surprise">+ Delivery ${eur(DELIVERY)} and service fee ${eur(SERVICE)}, first shown here</div>
+      <div class="row total"><span>Total</span><span class="num">${eur(total())}</span></div>`;
+    foot.innerHTML = `<button class="btn" onclick="pay('card')">Create account and pay ${eur(total())}</button>`;
+  }
+
+  if (S.step === 'checkout' && S.v === 'B') {
+    app.innerHTML = `<div class="sect">Pay</div>
+      <button class="btn ideal" onclick="pay('ideal')">Pay with iDEAL</button>
+      <button class="btn dark" onclick="pay('apple_pay')"> Pay</button>
+      <button class="btn light" onclick="pay('google_pay')">G Pay</button>
+      ${S.showCard ? `<div class="sect">Card</div><label class="field"><span>Card number</span><input inputmode="numeric" placeholder="4242 4242 4242 4242"></label>
+        <div style="display:flex;gap:8px"><label class="field" style="flex:1"><span>Expiry</span><input placeholder="MM/YY"></label><label class="field" style="flex:1"><span>CVC</span><input placeholder="123"></label></div>
+        <button class="btn" onclick="pay('card')">Pay ${eur(total())} by card</button>`
+        : `<button class="link" onclick="S.showCard=true;render()">Pay by card instead ›</button>`}
+      <div class="sect">Receipt</div>
+      <label class="field"><span>Email (optional)</span><input type="email" placeholder="you@example.nl"></label>
+      <p class="muted">Ordering as a guest. You can save your details after paying.</p>
+      <div class="row total"><span>Total</span><span class="num">${eur(total())}</span></div>`;
+    foot.innerHTML = `<p class="muted" style="margin:0;text-align:center">Same total you saw on the menu: ${eur(total())}</p>`;
+  }
+
+  if (S.step === 'done') {
+    app.innerHTML = `<div class="done"><div class="big">🍕</div><h3>Paid ${eur(total())}</h3><p class="muted">Simulated order. Nothing was charged.<br>Now try the other version, or open Test results.</p></div>`;
+    foot.innerHTML = `<button class="btn light" onclick="switchV('${S.v === 'A' ? 'B' : 'A'}')">Try Version ${S.v === 'A' ? 'B' : 'A'}</button>`;
+  }
+}
+
+function switchV(v) {
+  S.v = v; const keep = S.events; S = S0(); S.events = keep;
+  document.querySelectorAll('.vpick button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  track('visit', { variant: v });
+  render();
+}
+document.querySelectorAll('.vpick button').forEach(b => b.onclick = () => switchV(b.dataset.v));
+track('visit', { variant: 'A' });
+render();
+
+// ---------- results ----------
+let seed = 20261208;
+const PLANNED = Stats.sampleSizePerArm(0.20, 0.02); // baseline from before the test, not from this run
+const pct = x => (x * 100).toFixed(1) + '%';
+const pts = x => (x >= 0 ? '+' : '') + (x * 100).toFixed(1) + ' pts';
+const fmtP = p => p < 0.001 ? 'p < 0.001' : 'p = ' + p.toFixed(3);
+
+function renderResults() {
+  const n = +document.getElementById('n').value;
+  document.getElementById('seedlbl').textContent = `Run #${seed}`;
+  const r = Sim.simulate(n, seed);
+  const a = Sim.metrics(r.A), b = Sim.metrics(r.B);
+  const conv = Stats.twoProportion(r.A.orders.length, n, r.B.orders.length, n);
+  const drop = Stats.twoProportion(r.A.baskets - r.A.orders.length, r.A.baskets, r.B.baskets - r.B.orders.length, r.B.baskets);
+  const aov = Stats.compareMeans(r.A.orders, r.B.orders);
+  const paySucc = Stats.twoProportion(r.A.successes, r.A.attempts, r.B.successes, r.B.attempts);
+
+  const worse = t => t.p < 0.05 && t.diff < 0;
+  const guardOk = !worse(aov) && !worse(paySucc);
+  const v = document.getElementById('verdict');
+  if (conv.p < 0.05 && conv.diff > 0 && guardOk) {
+    v.className = 'card verdict ship';
+    v.innerHTML = `<h3>Ship Version B</h3><p>Conversion ${pct(a.conversion)} → ${pct(b.conversion)} (${pts(conv.diff)}, 95% CI ${pts(conv.ci[0])} to ${pts(conv.ci[1])}, ${fmtP(conv.p)}). Neither guardrail is significantly worse. On 10,000 visits a week that's about ${Math.round(conv.diff * 10000)} extra paid orders.</p>`;
+  } else if (conv.p < 0.05 && conv.diff > 0) {
+    v.className = 'card verdict wait';
+    v.innerHTML = `<h3>B converts better, but a guardrail failed</h3><p>Conversion is up ${pts(conv.diff)}, but ${worse(aov) ? 'average order value' : 'payment success'} is significantly lower. Don't ship yet. Find out why first.</p>`;
+  } else if (conv.p < 0.05) {
+    v.className = 'card verdict keep';
+    v.innerHTML = `<h3>Keep Version A</h3><p>B converts worse (${pts(conv.diff)}, ${fmtP(conv.p)}).</p>`;
+  } else {
+    v.className = 'card verdict wait';
+    v.innerHTML = `<h3>No clear winner yet</h3><p>B is at ${pts(conv.diff)} but the 95% CI runs from ${pts(conv.ci[0])} to ${pts(conv.ci[1])} (${fmtP(conv.p)}), so it could still be zero. To reliably detect a 2 point lift you need about ${PLANNED.toLocaleString('en')} visits per version.</p>`;
+  }
+
+  const kpi = (lbl, va, vb, delta, test, goodWhenUp, role) => {
+    const sig = test.p < 0.05, good = sig && ((test.diff > 0) === goodWhenUp);
+    const pill = !sig ? `<span class="pill neutral">No significant difference</span>` : good ? `<span class="pill ok">Better, ${fmtP(test.p)}</span>` : `<span class="pill bad">Worse, ${fmtP(test.p)}</span>`;
+    return `<div class="card kpi"><div class="lbl">${lbl} <span class="muted">· ${role}</span></div>
+      <div class="vals num"><div class="A"><small>A</small>${va}</div><div class="B"><small>B</small>${vb}</div></div>
+      <div class="d num">${delta}</div>${pill}</div>`;
+  };
+  document.getElementById('kpis').innerHTML =
+    kpi('Conversion', pct(a.conversion), pct(b.conversion), pts(conv.diff), conv, true, 'primary') +
+    kpi('Basket drop out', pct(a.basketDropOut), pct(b.basketDropOut), pts(drop.diff), drop, false, 'diagnostic') +
+    kpi('AOV', eur(a.aov), eur(b.aov), (aov.diff >= 0 ? '+' : '−') + eur(Math.abs(aov.diff)), aov, true, 'guardrail') +
+    kpi('Payment success', pct(a.paymentSuccess), pct(b.paymentSuccess), pts(paySucc.diff), paySucc, true, 'guardrail');
+
+  const steps = [['Visited menu', 'sessions'], ['Created basket', 'baskets'], ['Started checkout', 'checkouts'], ['Paid', null]];
+  const val = (x, k) => k ? x[k] : x.orders.length;
+  document.getElementById('funnel').innerHTML = steps.map(([name, k]) => {
+    const va = val(r.A, k), vb = val(r.B, k);
+    return `<div class="fstep"><div class="name"><span>${name}</span><span class="muted num">A ${va.toLocaleString('en')} · B ${vb.toLocaleString('en')}</span></div>
+      <div class="bar A" style="width:${Math.max(va / n * 100, 3)}%"><span>${pct(va / n)}</span></div>
+      <div class="bar B" style="width:${Math.max(vb / n * 100, 3)}%"><span>${pct(vb / n)}</span></div></div>`;
+  }).join('');
+
+  document.getElementById('power').textContent =
+    `Sample size, planned before the test: to detect a 2 point lift on a 20% baseline with 80% power you need ${PLANNED.toLocaleString('en')} visits per version, rounded up to 7,000. This run has ${n.toLocaleString('en')}.`;
+}
+document.getElementById('n').onchange = renderResults;
+document.getElementById('rerun').onclick = () => { seed = Math.floor(Math.random() * 1e9); renderResults(); };
+</script>
+</body>
+</html>
