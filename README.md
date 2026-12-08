@@ -41,15 +41,17 @@ If guests see the full price early, skip the account wall and pay with the metho
 
 ## Key decisions and tradeoffs
 
-<!-- DRAFT: replace with your own words -->
+All numbers below come from the simulation's assumed rates (top of `sim.js`), not from a real restaurant.
 
-**1. Conversion per visit, not per checkout, as the primary metric.** Showing fees on the menu is expected to lose a few people early. Measured from checkout onwards, B would look even better than it is. Measured per visit, the early loss is counted, so the result is honest.
+**1. Conversion per visit, not per checkout, as the primary metric.** Showing fees on the menu costs B a little at the top: 44% of visits create a basket against 45% for A, and 68% of baskets reach checkout against 70%. Measured from checkout onwards, B looks like a huge win: 78% of checkouts end in a paid order against 64%, a gap of 14 points. Measured per visit, the early loss is counted and the real gain is about 3 points (20.2% to 23.3%). I'd report the 3, because that's what the business actually gets.
 
-**2. AOV as a guardrail, not a goal.** Guest checkout means fewer saved favourites and fewer extras. A checkout that converts better but shrinks every order could lose money. The guardrail makes that visible before shipping.
+**2. AOV as a guardrail, not a goal.** Guests don't see saved favourites, so the simulation assumes extras drop from 38% of orders to 36%. That's worth only about €0.07 per order on a €24.70 average, which is why the dashboard shows no significant AOV difference. The guardrail is there for the case where the drop is bigger. A 3 point conversion gain is about 15% more orders, so AOV would have to fall by more than about €3.30 per order (to below €21.40) before B makes less money per visit than A.
 
-**3. Three changes in one test.** This tells us whether the new checkout wins, not which of the three changes did it. That's the right first test when the goal is a decision. If B wins, follow up tests can split it (for example, fees early on its own).
+**3. Three changes in one test.** This tells us whether the new checkout wins, not which change did it. Testing them one at a time is slower: each change on its own might add about 1 point, and detecting a 1 point lift on a 20% baseline needs about 25,600 visits per version, against 6,510 for 2 points. At 10,000 visits a week split across two versions, that's over 5 weeks per change instead of under 2 weeks for the bundle. Ship the winning bundle first, then split it in follow up tests.
 
-**4. iDEAL first.** In the Netherlands most online payments go through iDEAL, so putting it behind "Other methods" hides the method most guests already use.
+**4. iDEAL first.** In the Netherlands about 7 in 10 online payments go through iDEAL, so hiding it behind "Other methods" hides the method most guests already use. The simulation assumes payment success rises from 90% to 95%, because a bank app approval fails less often than a typed card number with a 3D Secure step.
+
+**5. The size of the prize.** At 10,000 visits a week, +3 points is about 300 extra paid orders a week, or roughly €7,500 in weekly revenue at a €24.70 average order. That's the number I'd put next to the engineering cost when asking for the build.
 
 ## Results in the simulation
 
